@@ -21,10 +21,30 @@ class ContactController extends Controller
     {
         $validated = $request->validated();
 
-        Contact::create($validated);
+        session()->flashInput($validated);
 
         $category = Category::find($validated['category_id']);
 
-        return view('contact.confirm', compact('validated', 'category'));
+        $tags = Tag::whereIn('id', $validated['tag_ids'] ?? [])->get();
+
+        return view('contact.confirm', compact('validated', 'category', 'tags'));
+    }
+
+    public function store(StoreContactRequest $request)
+    {
+        $validated = $request->validated();
+
+        $contact = Contact::create($validated);
+
+        if (isset($validated['tag_ids'])) {
+            $contact->tags()->attach($validated['tag_ids']);
+        }
+
+        return redirect('/thanks')->with('success', 'お問い合わせが送信されました。');
+    }
+
+    public function thanks()
+    {
+        return view('contact.thanks');
     }
 }
