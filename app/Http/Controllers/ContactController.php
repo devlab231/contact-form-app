@@ -40,7 +40,7 @@ class ContactController extends Controller
             $contact->tags()->attach($validated['tag_ids']);
         }
 
-        return redirect('/thanks')->with('success', 'お問い合わせが送信されました。');
+        return redirect('/thanks');
     }
 
     public function thanks()
