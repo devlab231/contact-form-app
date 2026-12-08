@@ -2,39 +2,26 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\IndexContactRequest;
 use App\Models\Category;
 use App\Models\Contact;
 use App\Models\Tag;
-use Illuminate\Http\Request;
 
 class AdminController extends Controller
 {
-    public function index(Request $request)
+    public function index(IndexContactRequest $request)
     {
-        if ($request->anyFilled([
-            'keyword',
-            'gender',
-            'category_id',
-            'date',
-        ])) {
-            return $this->IndexContactRequest($request);
-        }
+        $validated = $request->validated();
+
+        $query = Contact::with('tags', 'category');
 
         $categories = Category::select(['id', 'content'])->get();
-        $contacts = Contact::with('tags', 'category')->orderBy('created_at', 'desc')->paginate(7);
         $tags = Tag::select(['id', 'name'])->oldest('id')->get();
 
-        return view('admin.index', compact('categories', 'contacts', 'tags'));
-    }
-
-    public function IndexContactRequest(Request $request)
-    {
-        $query = Contact::with('category');
-        $categories = Category::select(['id', 'content'])->get();
-        $keyword = $request->input('keyword');
-        $gender = $request->input('gender');
-        $categoryId = $request->input('category_id');
-        $date = $request->input('date');
+        $keyword = $validated['keyword'] ?? null;
+        $gender = $validated['gender'] ?? null;
+        $categoryId = $validated['category_id'] ?? null;
+        $date = $validated['date'] ?? null;
 
         if (! empty($keyword)) {
             $query->where(function ($q) use ($keyword) {
@@ -58,7 +45,15 @@ class AdminController extends Controller
 
         $contacts = $query->latest()->paginate(7)->withQueryString();
 
-        return view('admin.index', compact('contacts', 'categories', 'keyword', 'gender', 'categoryId', 'date'));
+        return view('admin.index', compact(
+            'contacts',
+            'categories',
+            'tags',
+            'keyword',
+            'gender',
+            'categoryId',
+            'date'
+        ));
     }
 
     public function show(Contact $contact)

@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\TagRequest;
+use App\Http\Requests\StoreTagRequest;
 use App\Http\Requests\UpdateTagRequest;
 use App\Models\Tag;
 
 class TagController extends Controller
 {
-    public function store(TagRequest $request)
+    public function store(StoreTagRequest $request)
     {
         $validated = $request->validated();
 
