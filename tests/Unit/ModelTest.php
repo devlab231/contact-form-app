@@ -14,13 +14,13 @@ class ModelTest extends TestCase
 {
     use RefreshDatabase;
 
-        public function test_カテゴリに紐づくお問い合わせを取得できる()
+    public function test_カテゴリに紐づくお問い合わせを取得できる()
     {
-        $category = new Category();
+        $category = new Category;
         $category->content = '商品のお届けについて';
         $category->save();
 
-        $otherCategory = new Category();
+        $otherCategory = new Category;
         $otherCategory->content = '商品の交換について';
         $otherCategory->save();
 
@@ -43,7 +43,7 @@ class ModelTest extends TestCase
         $this->assertTrue($contacts->contains($contact2));
         $this->assertFalse($contacts->contains($otherContact));
     }
-    
+
     public function test_お問い合わせには複数のカテゴリを登録できない()
     {
         $category = new Category;
