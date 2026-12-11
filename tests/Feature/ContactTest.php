@@ -1,0 +1,195 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Contact;
+use Database\Seeders\CategorySeeder;
+use Database\Seeders\TagSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class ContactTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_お問い合わせフォーム入力ページが正常に表示される()
+    {
+        $this->seed([
+            TagSeeder::class,
+            CategorySeeder::class,
+        ]);
+
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertViewHas('categories');
+        $response->assertViewHas('tags');
+        $response->assertSeeInOrder([
+            '商品のお届けについて',
+            '商品の交換について',
+            '商品トラブル',
+            'ショップへのお問い合わせ',
+            'その他',
+        ]);
+        $response->assertSeeInOrder([
+            '質問',
+            '要望',
+            '不具合報告',
+            'ご意見',
+            'その他',
+        ]);
+    }
+
+    public function test_サンクスページが正常に表示される()
+    {
+        $response = $this->get('/thanks');
+
+        $response->assertOk();
+        $response->assertSeeText('お問い合わせありがとうございました');
+    }
+
+    public function test_お問い合わせフォーム確認ページが正常に表示される()
+    {
+        $this->seed([
+            CategorySeeder::class,
+            TagSeeder::class,
+        ]);
+
+        $data = [
+            'category_id' => '1',
+            'first_name' => '太郎',
+            'last_name' => '山田',
+            'gender' => '1',
+            'email' => 'test@example.com',
+            'tel' => '08012345678',
+            'address' => '愛媛県加藤市鈴木町宇野10-1-5',
+            'building' => 'コーポ吉田103号',
+            'detail' => 'テストメッセージ',
+            'tag_ids' => [1],
+        ];
+
+        $response = $this->post('/contacts/confirm', $data);
+
+        $response->assertSessionHasNoErrors();
+        $response->assertOk();
+        $response->assertSeeText('Confirm');
+        $response->assertSeeText([
+            '太郎 山田',
+            '男性',
+            'test@example.com',
+            '08012345678',
+            '愛媛県加藤市鈴木町宇野10-1-5',
+            'コーポ吉田103号',
+            '商品のお届けについて',
+            '質問',
+            'テストメッセージ',
+        ]);
+    }
+
+    public function test_お問い合わせフォーム確認ページのバリデーションエラー時はリダイレクトされエラーが返る()
+    {
+        $data = [
+            'category_id' => '',
+            'first_name' => '',
+            'last_name' => '',
+            'gender' => '',
+            'email' => '',
+            'tel' => '',
+            'address' => '',
+            'building' => '',
+            'detail' => '',
+            'tag_ids' => 'error',
+        ];
+
+        $response = $this->from('/')->post('/contacts/confirm', $data);
+
+        $response->assertStatus(302);
+        $response->assertRedirect('/');
+        $response->assertSessionHasErrors([
+            'category_id',
+            'first_name',
+            'last_name',
+            'gender',
+            'email',
+            'tel',
+            'address',
+            'detail',
+            'tag_ids',
+        ]);
+    }
+
+    public function test_お問い合わせ送信処理が正常に完了する()
+    {
+        $this->seed([
+            CategorySeeder::class,
+            TagSeeder::class,
+        ]);
+
+        $data = [
+            'category_id' => '1',
+            'first_name' => '太郎',
+            'last_name' => '山田',
+            'gender' => '1',
+            'email' => 'test@example.com',
+            'tel' => '08012345678',
+            'address' => '愛媛県加藤市鈴木町宇野10-1-5',
+            'building' => 'コーポ吉田103号',
+            'detail' => 'テストメッセージ',
+            'tag_ids' => [1, 2],
+        ];
+
+        $response = $this->post('/contacts', $data);
+
+        $response->assertSessionHasNoErrors();
+        $response->assertStatus(302);
+        $response->assertRedirect('/thanks');
+
+        $contact = Contact::firstOrFail();
+
+        $this->assertDatabaseCount('contacts', 1);
+        $this->assertDatabaseCount('contact_tag', 2);
+        $this->assertDatabaseHas('contact_tag', [
+            'contact_id' => $contact->id,
+            'tag_id' => $data['tag_ids'][0],
+        ]);
+        $this->assertDatabaseHas('contact_tag', [
+            'contact_id' => $contact->id,
+            'tag_id' => $data['tag_ids'][1],
+        ]);
+    }
+
+    public function test_お問い合わせ送信のバリデーションエラー時はリダイレクトされエラーが返る()
+    {
+        $data = [
+            'category_id' => '',
+            'first_name' => '',
+            'last_name' => '',
+            'gender' => '',
+            'email' => '',
+            'tel' => '',
+            'address' => '',
+            'building' => '',
+            'detail' => '',
+            'tag_ids' => 'error',
+        ];
+
+        $response = $this->from('/contacts/confirm')->post('/contacts', $data);
+
+        $response->assertStatus(302);
+        $response->assertRedirect('/contacts/confirm');
+        $response->assertSessionHasErrors([
+            'category_id',
+            'first_name',
+            'last_name',
+            'gender',
+            'email',
+            'tel',
+            'address',
+            'detail',
+            'tag_ids',
+        ]);
+
+        $this->assertDatabaseCount('contacts', 0);
+        $this->assertDatabaseCount('contact_tag', 0);
+    }
+}
