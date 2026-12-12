@@ -23,7 +23,7 @@ class AdminController extends Controller
         $categoryId = $validated['category_id'] ?? null;
         $date = $validated['date'] ?? null;
 
-        if (! empty($keyword)) {
+        if ($request->filled('keyword')) {
             $query->where(function ($q) use ($keyword) {
                 $q->where('first_name', 'LIKE', "%{$keyword}%")
                     ->orWhere('last_name', 'LIKE', "%{$keyword}%")

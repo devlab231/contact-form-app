@@ -34,13 +34,13 @@ class ContactSearchTest extends TestCase
 
         $matchingContact = Contact::factory()->create([
             'category_id' => $category->id,
-            'first_name' => '太郎',
-            'last_name' => '山田',
+            'first_name' => '山田',
+            'last_name' => '太郎',
         ]);
         $nonMatchingContact = Contact::factory()->create([
             'category_id' => $category->id,
-            'first_name' => '花子',
-            'last_name' => '田中',
+            'first_name' => '田中',
+            'last_name' => '花子',
         ]);
 
         $response = $this->actingAs($user)->get('/admin?keyword=山田');
@@ -72,14 +72,14 @@ class ContactSearchTest extends TestCase
 
         $matchingContact = Contact::factory()->create([
             'category_id' => $category->id,
-            'first_name' => '太郎',
-            'last_name' => '山田',
+            'first_name' => '山田',
+            'last_name' => '太郎',
             'gender' => 1,
         ]);
         $nonMatchingContact = Contact::factory()->create([
             'category_id' => $category->id,
-            'first_name' => '花子',
-            'last_name' => '田中',
+            'first_name' => '田中',
+            'last_name' => '花子',
             'gender' => 2,
         ]);
 
@@ -131,13 +131,13 @@ class ContactSearchTest extends TestCase
 
         $matchingContact = Contact::factory()->create([
             'category_id' => $matchingCategory->id,
-            'first_name' => '太郎',
-            'last_name' => '山田',
+            'first_name' => '山田',
+            'last_name' => '太郎',
         ]);
         $nonMatchingContact = Contact::factory()->create([
             'category_id' => $nonMatchingCategory->id,
-            'first_name' => '花子',
-            'last_name' => '田中',
+            'first_name' => '田中',
+            'last_name' => '花子',
         ]);
 
         $response = $this->actingAs($user)->get('/admin?category_id='.$matchingCategory->id);
@@ -169,14 +169,14 @@ class ContactSearchTest extends TestCase
 
         $matchingContact = Contact::factory()->create([
             'category_id' => $category->id,
-            'first_name' => '太郎',
-            'last_name' => '山田',
+            'first_name' => '山田',
+            'last_name' => '太郎',
             'created_at' => now()->subDays(1),
         ]);
         $nonMatchingContact = Contact::factory()->create([
             'category_id' => $category->id,
-            'first_name' => '花子',
-            'last_name' => '田中',
+            'first_name' => '田中',
+            'last_name' => '花子',
             'created_at' => now(),
         ]);
 
@@ -199,15 +199,15 @@ class ContactSearchTest extends TestCase
 
         $matchingContact = Contact::factory()->create([
             'category_id' => $category->id,
-            'first_name' => '太郎',
-            'last_name' => '山田',
+            'first_name' => '山田',
+            'last_name' => '太郎',
             'gender' => 1,
             'created_at' => now()->subDays(1),
         ]);
         $nonMatchingContact = Contact::factory()->create([
             'category_id' => $category->id,
-            'first_name' => '花子',
-            'last_name' => '田中',
+            'first_name' => '田中',
+            'last_name' => '花子',
             'gender' => 2,
             'created_at' => now(),
         ]);
