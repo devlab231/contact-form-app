@@ -57,8 +57,8 @@ class ContactTest extends TestCase
 
         $data = [
             'category_id' => '1',
-            'first_name' => '太郎',
-            'last_name' => '山田',
+            'first_name' => '山田',
+            'last_name' => '太郎',
             'gender' => '1',
             'email' => 'test@example.com',
             'tel' => '08012345678',
@@ -74,7 +74,7 @@ class ContactTest extends TestCase
         $response->assertOk();
         $response->assertSeeText('Confirm');
         $response->assertSeeText([
-            '太郎 山田',
+            '山田 太郎',
             '男性',
             'test@example.com',
             '08012345678',
@@ -127,8 +127,8 @@ class ContactTest extends TestCase
 
         $data = [
             'category_id' => '1',
-            'first_name' => '太郎',
-            'last_name' => '山田',
+            'first_name' => '山田',
+            'last_name' => '太郎',
             'gender' => '1',
             'email' => 'test@example.com',
             'tel' => '08012345678',
