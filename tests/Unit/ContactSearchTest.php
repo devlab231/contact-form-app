@@ -43,7 +43,7 @@ class ContactSearchTest extends TestCase
             'last_name' => '花子',
         ]);
 
-        $response = $this->actingAs($user)->get('/admin?keyword=山田');
+        $response = $this->actingAs($user)->get('/admin?keyword='.$matchingContact->first_name);
 
         $response->assertStatus(200);
         $response->assertSee($matchingContact->first_name);
@@ -83,7 +83,7 @@ class ContactSearchTest extends TestCase
             'gender' => 2,
         ]);
 
-        $response = $this->actingAs($user)->get('/admin?gender=1');
+        $response = $this->actingAs($user)->get('/admin?gender='.$matchingContact->gender);
 
         $response->assertStatus(200);
         $response->assertSee($matchingContact->first_name);
@@ -171,16 +171,16 @@ class ContactSearchTest extends TestCase
             'category_id' => $category->id,
             'first_name' => '山田',
             'last_name' => '太郎',
-            'created_at' => now()->subDays(1),
+            'created_at' => now(),
         ]);
         $nonMatchingContact = Contact::factory()->create([
             'category_id' => $category->id,
             'first_name' => '田中',
             'last_name' => '花子',
-            'created_at' => now(),
+            'created_at' => now()->subDays(1),
         ]);
 
-        $response = $this->actingAs($user)->get('/admin?date='.now()->subDays(1)->toDateString());
+        $response = $this->actingAs($user)->get('/admin?date='.$matchingContact->created_at->toDateString());
 
         $response->assertStatus(200);
         $response->assertSee($matchingContact->first_name);
@@ -193,26 +193,35 @@ class ContactSearchTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $category = new Category;
-        $category->content = '商品のお届けについて';
-        $category->save();
+        $category1 = new Category;
+        $category1->content = '商品のお届けについて';
+        $category1->save();
+
+        $category2 = new Category;
+        $category2->content = '商品の交換について';
+        $category2->save();
 
         $matchingContact = Contact::factory()->create([
-            'category_id' => $category->id,
+            'category_id' => $category1->id,
             'first_name' => '山田',
             'last_name' => '太郎',
             'gender' => 1,
-            'created_at' => now()->subDays(1),
+            'created_at' => now(),
         ]);
         $nonMatchingContact = Contact::factory()->create([
-            'category_id' => $category->id,
+            'category_id' => $category2->id,
             'first_name' => '田中',
             'last_name' => '花子',
             'gender' => 2,
-            'created_at' => now(),
+            'created_at' => now()->subDays(1),
         ]);
 
-        $response = $this->actingAs($user)->get('/admin?keyword=山田&gender=1&category_id='.$category->id.'&date='.now()->subDays(1)->toDateString());
+        $response = $this->actingAs($user)->get(
+            '/admin?keyword='.$matchingContact->first_name.
+            '&gender='.$matchingContact->gender.
+            '&category_id='.$matchingContact->category_id.
+            '&date='.now()->toDateString()
+        );
 
         $response->assertStatus(200);
         $response->assertSee($matchingContact->first_name);
